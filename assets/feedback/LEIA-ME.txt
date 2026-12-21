@@ -1,0 +1,3 @@
+Coloque aqui os prints de feedback com os nomes 1.jpg, 2.jpg, 3.jpg, 4.jpg, 5.jpg e 6.jpg.
+Se um arquivo não existir, ele simplesmente não aparece no site.
+Para ver os espaços vazios marcados, abra o site com ?modelo no final do link.
