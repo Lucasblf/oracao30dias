@@ -9,6 +9,11 @@ window.QUIZ = {
   leadWebhook: "",
   // Prints de feedback: coloque os arquivos em /assets/feedback/1.jpg, 2.jpg ... até 6.jpg
   feedbacks: 6,
+  // Depoimentos escritos (só de clientes reais, com autorização). Modelo:
+  // { nome: "Ana Paula", cidade: "Recife - PE", texto: "o que ela escreveu" },
+  // Para ver como fica com exemplos, abra o site com ?modelo no final do link.
+  depoimentos: [
+  ],
 
   areas: {
     saude: { emoji: "🙏", label: "Saúde (minha ou de quem eu amo)", titulo: "{nome}, o que mais tem pesado na sua saúde?" },

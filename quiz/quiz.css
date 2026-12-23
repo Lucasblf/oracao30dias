@@ -77,3 +77,26 @@ details{background:var(--card);border:1px solid var(--line);border-radius:12px;p
 .mock .r{display:flex;justify-content:space-between;background:#ffffff0a;border-radius:10px;padding:10px;margin:6px 0;font-size:13px}
 .cover{width:170px;height:240px;margin:6px auto 12px;border-radius:6px 12px 12px 6px;background:linear-gradient(160deg,#1f3a6e,#0b1a36);border:1px solid #d8ad4c88;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;box-shadow:12px 14px 30px #000a,inset 6px 0 0 #0006}
 .cover b{font-family:'Cormorant Garamond',serif;font-size:26px;line-height:1.05;color:#fff}.cover em{color:var(--gold2)}.cover small{color:var(--gold2);font-size:10px;letter-spacing:2px;margin-top:10px}
+/* livro cinematográfico */
+.livro{position:relative;width:min(90%,340px);margin:6px auto 18px;animation:balanca 8s ease-in-out infinite;filter:drop-shadow(0 18px 40px #f3c34d40)}
+.livro img{display:block;width:100%;border-radius:18px;-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 48%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 48%,#000 62%,transparent 100%);animation:luz 5s ease-in-out infinite}
+.livro .brilho{position:absolute;inset:8% 22%;pointer-events:none;background:linear-gradient(105deg,transparent 35%,#fff6d655 48%,#ffe9a066 50%,transparent 62%);background-size:300% 100%;mix-blend-mode:screen;animation:reflexo 4.5s ease-in-out infinite;border-radius:6px}
+@keyframes balanca{0%,100%{transform:perspective(900px) translateX(-10px) rotateY(7deg) rotate(-1deg)}50%{transform:perspective(900px) translateX(10px) rotateY(-7deg) rotate(1deg)}}
+@keyframes luz{0%,100%{filter:brightness(1.08) saturate(1.1)}50%{filter:brightness(1.25) saturate(1.25)}}
+@keyframes reflexo{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
+/* jornada em curva */
+.jorn h3{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--gold2);margin:0 0 6px;text-align:left}.jorn h3 em{font-style:italic}
+.jorn svg{width:100%;height:auto;overflow:visible}.jorn text{fill:#e9e4d6;font:500 12px Poppins}.jorn .jfim{fill:#6fd39a;font:700 14px Poppins}
+.jline{stroke-dasharray:420;stroke-dashoffset:420;animation:traco 2.2s .3s ease forwards}@keyframes traco{to{stroke-dashoffset:0}}
+/* botão grande + barra fixa */
+.btn.grande{font-size:17px;padding:22px 16px;border-radius:16px;background:linear-gradient(180deg,#ffe7a3,#f3c34d 45%,#d89a2b);box-shadow:0 12px 36px #f3c34d66,inset 0 1px 0 #fffb;width:calc(100% + 16px);margin-left:-8px}
+.stick{position:fixed;left:10px;right:10px;bottom:10px;z-index:8;display:block;text-align:center;text-decoration:none;color:#1b1407;font:800 17px Poppins;letter-spacing:.3px;padding:15px 12px 11px;border-radius:16px;background:linear-gradient(180deg,#ffe7a3,#f3c34d 45%,#d89a2b);box-shadow:0 -6px 30px #0009,0 8px 30px #f3c34d55;transform:translateY(140%);transition:transform .35s}
+.stick small{display:block;font:500 11px Poppins;margin-top:2px;opacity:.8;text-transform:none}
+.tem-stick .stick{transform:none}.tem-stick .mus{bottom:92px}.tem-stick .w{padding-bottom:110px}
+@media(min-width:520px){.stick{max-width:460px;margin:0 auto}}
+/* depoimentos */
+.dep{position:relative;text-align:left;background:#141a33cc;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.dep .dh{display:flex;gap:12px;align-items:center;margin-bottom:8px}.dep .av{width:44px;height:44px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#ffe7a3,#d89a2b);color:#1b1407;font:700 20px 'Cormorant Garamond',serif}
+.dep b{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--gold2);display:block}.dep small{color:var(--mut);font-size:11px}.dep .st{color:#f3c34d;font-size:13px;letter-spacing:2px}
+.dep p{margin:0;color:var(--ink);font-size:14px;text-align:left}
+.exemplo{position:absolute;top:-9px;right:12px;background:#ff6b6b;color:#fff;font:700 10px Poppins;padding:3px 8px;border-radius:6px;letter-spacing:.5px}

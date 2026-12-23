@@ -39,18 +39,19 @@ const startMusic = () => { if (musOn) mus.play().catch(() => {}); };
 let voz = null;
 const pickVoice = () => { const vs = speechSynthesis.getVoices().filter(v => /pt(-|_)BR/i.test(v.lang)); voz = vs.find(v => /Luciana|Francisca|Thalita|Google/i.test(v.name)) || vs[0] || null; };
 if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-function narrar(btn, texto, transc) {
-  const box = btn.closest(".playwrap"); const tr = box.querySelector(".transc");
-  tr.style.display = "block";
-  if (!("speechSynthesis" in window)) return;
-  if (speechSynthesis.speaking) { speechSynthesis.cancel(); btn.classList.remove("playing"); mus.volume = .22; return; }
-  const u = new SpeechSynthesisUtterance(texto); u.lang = "pt-BR"; u.rate = .9; u.pitch = 1; if (voz) u.voice = voz;
-  u.onend = u.onerror = () => { btn.classList.remove("playing"); btn.querySelector(".pb").textContent = "▶"; mus.volume = .22; };
-  btn.classList.add("playing"); btn.querySelector(".pb").textContent = "❚❚"; mus.volume = .08; startMusic();
-  speechSynthesis.speak(u); ev("Mensagem_Play");
+let audioVoz = null;
+function pararVoz(btn) { if (audioVoz) { audioVoz.pause(); audioVoz = null; } if ("speechSynthesis" in window) speechSynthesis.cancel(); document.querySelectorAll(".play.playing").forEach(b => { b.classList.remove("playing"); b.querySelector(".pb").textContent = "▶"; }); mus.volume = .22; }
+function narrar(btn, texto) {
+  const tr = btn.closest(".playwrap").querySelector(".transc"); tr.style.display = "block";
+  if (btn.classList.contains("playing")) return pararVoz();
+  pararVoz(); btn.classList.add("playing"); btn.querySelector(".pb").textContent = "❚❚"; mus.volume = .07; startMusic(); ev("Mensagem_Play");
+  const fim = () => pararVoz();
+  const voz_device = () => { if (!("speechSynthesis" in window)) return fim(); const u = new SpeechSynthesisUtterance(texto); u.lang = "pt-BR"; u.rate = .9; if (voz) u.voice = voz; u.onend = u.onerror = fim; speechSynthesis.speak(u); };
+  if (btn.dataset.src) { audioVoz = new Audio(btn.dataset.src); audioVoz.onended = fim; audioVoz.onerror = () => { audioVoz = null; voz_device(); }; audioVoz.play().catch(() => { audioVoz = null; voz_device(); }); }
+  else voz_device();
 }
 const player = (titulo, texto) => `<div class="playwrap"><button class="play" data-play><span class="pb">▶</span><span>${titulo}<div class="wave">${"<i></i>".repeat(18)}</div></span></button><div class="transc">“${esc(texto)}”</div></div>`;
-document.addEventListener("click", e => { const b = e.target.closest("[data-play]"); if (b) narrar(b, b.dataset.txt || S._msg, null); });
+document.addEventListener("click", e => { const b = e.target.closest("[data-play]"); if (b) narrar(b, b.dataset.txt || S._msg); });
 
 // ---------- Estrelas ----------
 (() => { const c = $("#stars"), x = c.getContext("2d"); let W, H, st = [];
@@ -176,7 +177,7 @@ function checkoutUrl() {
 }
 const TEXTOS_CTA = ["Quero o meu plano de 30 dias", "Quero começar hoje, sem risco", "Quero viver isso também", "Garantir o meu plano agora", "Sim, eu quero voltar a orar", "🙏 Começar o Dia 1 hoje"];
 let ctaN = 0;
-const cta = (t) => { if (ctaN >= CFG.ctas) return ""; const txt = t || TEXTOS_CTA[ctaN]; ctaN++; return `<a class="btn pulse" data-cta href="${checkoutUrl()}">${txt}</a><p class="hint">🔒 Compra segura · ⚡ Acesso imediato</p>`; };
+const cta = (t) => { if (ctaN >= CFG.ctas) return ""; const txt = t || TEXTOS_CTA[ctaN]; ctaN++; return `<a class="btn grande pulse" data-cta href="${checkoutUrl()}">${txt}</a><p class="hint">🔒 Compra segura · ⚡ Acesso imediato</p>`; };
 const areaNome = () => ({ saude: "saúde", familia: "família", financas: "vida financeira" }[S.area]);
 
 function blocoPreco() {
@@ -192,7 +193,7 @@ function blocoProduto() {
     ["📱", "No seu celular, na hora, para sempre", "Você recebe o acesso por e-mail logo depois do pagamento.", 0]];
   const prev = `<div class="dia" style="margin:14px 0 0;padding:16px"><h3 style="font-size:22px">Dia 1 · ${esc(S.P.dia1.titulo)}</h3><p class="verse" style="font-size:18px">${esc(S.P.versiculo)}</p><span class="ref">${S.P.ref}</span></div>`;
   return `<h2>O que você recebe no <em>30 Dias de Oração com Deus</em></h2>
-  <div class="cover"><b>30 Dias de <em>Oração</em> com Deus</b><small>SOBRE ENCORAJAR</small></div>
+  <div class="livro"><img src="/assets/livro.jpg" alt="Livro 30 Dias de Oração com Deus"><i class="brilho"></i></div>
   <div class="card">${it.map(([e, t, d, v]) => `<div class="item"><span class="e">${e}</span><div><b>${t}</b><small>${d}</small></div>${CFG.valores && v ? `<span class="val">R$ ${v},00</span>` : ""}</div>`).join("")}
   ${CFG.valores ? `<div class="row" style="padding-top:12px"><b>Valor total</b><s style="color:var(--mut)">R$ ${Q.precoDe},00</s></div>` : ""}</div>
   ${CFG.trava ? `<p style="margin-top:16px">Veja como começa o seu plano, ${esc(nome())}:</p><div class="lock"><div class="blur">${prev}<div class="dia" style="padding:16px;margin-top:8px"><h3 style="font-size:22px">Dia 2 · Dia 3 · Dia 4…</h3><p>Oração do dia, reflexão e o que fazer hoje, um passo de cada vez até o Dia 30.</p></div></div><div class="lk">🔒<b style="font-size:16px;margin:6px 0">Liberado logo após a inscrição</b>Os 30 dias completos, no seu celular</div></div>` : `<p style="margin-top:16px">Uma prévia de como é por dentro:</p>${prev}`}`;
@@ -201,8 +202,15 @@ function blocoGarantia() {
   return `<div class="card garantia"><div class="selo"><b>7</b><small>dias de<br>garantia</small></div><h2 style="font-size:24px">Risco zero para você</h2>
   <p>Comece hoje. Se nos primeiros 7 dias você sentir que não é para você, devolvemos 100% do valor. Sem perguntas.${V === "A" ? " O único risco é continuar como está." : ""}</p>${cta()}</div>`;
 }
+const EXEMPLOS = [
+  { nome: "Nome da cliente", cidade: "Cidade - UF", texto: "Aqui entra o que a cliente escreveu sobre o plano, com as palavras dela. Exemplo de tamanho: duas ou três linhas contando como foram os primeiros dias de oração." },
+  { nome: "Nome do cliente", cidade: "Cidade - UF", texto: "Segundo depoimento real. Copie o texto da mensagem que a pessoa mandou no WhatsApp ou no direct e peça a autorização dela para publicar." },
+  { nome: "Nome da cliente", cidade: "Cidade - UF", texto: "Terceiro depoimento real. Quanto mais específico (qual dia, o que mudou), mais as pessoas confiam." }];
 function blocoFeedback() {
-  return `<section id="fbsec" style="display:none"><h2>Quem já está fazendo os <em>30 dias</em></h2><div class="fb" id="fbgrid"></div></section>`;
+  const modelo = /modelo/.test(location.search);
+  const lista = (Q.depoimentos && Q.depoimentos.length) ? Q.depoimentos : (modelo ? EXEMPLOS : []);
+  const cards = lista.map(d => `<div class="dep">${modelo && lista === EXEMPLOS ? '<span class="exemplo">EXEMPLO · troque por um real</span>' : ""}<div class="dh"><span class="av">${esc(d.nome.charAt(0))}</span><div><b>${esc(d.nome)}</b><small>${esc(d.cidade || "")}</small><div class="st">★★★★★</div></div></div><p>“${esc(d.texto)}”</p></div>`).join("");
+  return `${cards ? `<section><h2>O que estão <em>dizendo</em></h2>${cards}</section>` : ""}<section id="fbsec" style="display:none"><h2>Conversas reais no <em>WhatsApp</em></h2><div class="fb" id="fbgrid"></div></section>`;
 }
 function carregarFeedbacks() {
   const g = $("#fbgrid"), sec = $("#fbsec"); if (!g) return;
@@ -234,12 +242,17 @@ function resultado() {
     <div class="hero"><img src="${P.img}" alt=""><div class="cap"><small>${areaNome()}</small><h2>${esc(P.titulo)}</h2></div></div>`;
   const historia = `<div class="card"><p style="text-align:left;margin:0;color:var(--ink)">${esc(P.historia)}</p></div>
     <div class="card gold"><p class="verse">${esc(P.versiculo)}</p><span class="ref">${P.ref}</span></div>`;
-  const msg = `<p style="margin-top:18px">${esc(P.titulo)} tem uma palavra para você. Aperte o play e ouça até o fim:</p>${player("Ouvir a palavra para " + esc(nome()), S._msg)}`;
+  const msg = `<p style="margin-top:18px">${esc(P.titulo)} tem uma palavra para você. Aperte o play e ouça até o fim:</p>${player("Ouvir a palavra para " + esc(nome()), S._msg).replace("data-play", `data-play data-src="/assets/voz/${S.p}.mp3"`)}`;
   const quebra = `<div class="card"><div class="item"><span class="e">1</span><div><b>Como isso aparece em você</b><small>${esc(P.espelho)}.</small></div></div>
     <div class="item"><span class="e">2</span><div><b>Onde pesa mais</b><small>Na sua ${areaNome()}.</small></div></div>
     <div class="item"><span class="e">3</span><div><b>O seu Salmo deste ano</b><small>Salmo ${S.salmo}. Leia hoje, com calma.</small></div></div></div>`;
   const ponte = `<div class="card gold"><p style="margin:0;color:var(--ink)">Descobrir quem viveu a sua história foi o primeiro passo. Agora falta o principal: <b>voltar a conversar com Deus todos os dias</b>, como ${esc(P.nome)} fez. É isso que o <b>30 Dias de Oração com Deus</b> faz com você, em 5 minutos por dia.</p></div>`;
-  const jornada = `<div class="card"><h2 style="font-size:22px">Sua jornada nos 30 dias</h2><div class="jornada"><span>Você hoje</span><span>Dia 7</span><span>Dia 15</span><span>Dia 30</span></div></div>`;
+  const jornada = `<div class="card jorn"><h3>Sua jornada com os <em>30 Dias de Oração</em></h3>
+    <svg viewBox="0 0 320 175" role="img" aria-label="Jornada de 30 dias"><defs><linearGradient id="jg" x1="0" x2="1"><stop offset="0" stop-color="#ff6b6b"/><stop offset=".5" stop-color="#f3c34d"/><stop offset="1" stop-color="#6fd39a"/></linearGradient></defs>
+    <path d="M22 128 C60 122 85 116 112 109 S180 88 205 80 S270 52 298 40" fill="none" stroke="url(#jg)" stroke-width="5" stroke-linecap="round" class="jline"/>
+    <circle cx="22" cy="128" r="9" fill="#ff6b6b"/><circle cx="112" cy="109" r="7" fill="#f3c34d"/><circle cx="205" cy="80" r="7" fill="#f3c34d"/><circle cx="298" cy="40" r="10" fill="#6fd39a"/>
+    <text x="298" y="20" text-anchor="end" class="jfim">Em paz com Deus</text>
+    <text x="22" y="162" text-anchor="start">Você hoje</text><text x="112" y="162" text-anchor="middle">Dia 7</text><text x="205" y="162" text-anchor="middle">Dia 15</text><text x="298" y="162" text-anchor="end">Dia 30</text></svg></div>`;
   const fecha = (t) => `<div style="margin-top:28px"><h2>${t}</h2><p>Acesso imediato no celular · 5 minutos por dia · Garantia de 7 dias.</p></div>`;
 
   if (V === "C") return `${hero}${historia}${msg}
@@ -249,8 +262,8 @@ function resultado() {
   const medidor = CFG.medidor ? `<div class="card"><div class="row"><b>Nível de peso espiritual: <span style="color:var(--red)">${S.nivel >= 70 ? "Alto" : "Médio"}</span></b><b style="color:var(--red);font-size:22px">${S.nivel}%</b></div><div class="meter"><i id="mt" style="left:0"></i></div><p class="hint" style="text-align:left">Calculado a partir do tempo, da dor e da sua vida de oração que você contou.</p></div>` : "";
   const timer = CFG.timer ? `<div class="timer">⏳ Seu resultado com condição especial <b id="tm">10:00</b> · R$ ${Q.precoPor}</div>` : "";
 
-  if (V === "A") return `${timer}${hero}${blocoPreco()}${ponte}${msg}${medidor}${respostas()}${cta()}${quebra}${historia}${jornada}${blocoProduto()}${cta()}${blocoGarantia()}${blocoFeedback()}${cta()}${blocoFAQ()}${fecha(`${esc(nome())}, ${esc(P.nome)} não desistiu. <em>Falta você.</em>`)}${blocoPreco()}<p class="foot">© Sobre Encorajar · @sobreencorajar</p>`;
-  return `${hero}${historia}${msg}${respostas()}${quebra}${ponte}${jornada}${blocoProduto()}${blocoPreco()}${blocoGarantia()}${blocoFeedback()}${blocoFAQ()}${fecha(`${esc(nome())}, a mesma fidelidade que Deus teve com ${esc(P.nome)} está disponível para <em>você</em>.`)}${cta("Quero começar hoje →")}<p class="foot">© Sobre Encorajar · @sobreencorajar</p>`;
+  if (V === "A") return `${timer}${hero}${blocoPreco()}${ponte}${msg}${medidor}${respostas()}${cta()}${quebra}${historia}${blocoProduto()}${cta()}${blocoGarantia()}${blocoFeedback()}${cta()}${blocoFAQ()}${fecha(`${esc(nome())}, ${esc(P.nome)} não desistiu. <em>Falta você.</em>`)}${jornada}${blocoPreco()}<p class="foot">© Sobre Encorajar · @sobreencorajar</p>`;
+  return `${hero}${historia}${msg}${respostas()}${quebra}${ponte}${blocoProduto()}${blocoPreco()}${blocoGarantia()}${blocoFeedback()}${blocoFAQ()}${fecha(`${esc(nome())}, a mesma fidelidade que Deus teve com ${esc(P.nome)} está disponível para <em>você</em>.`)}${jornada}${cta("Quero começar hoje →")}<p class="foot">© Sobre Encorajar · @sobreencorajar</p>`;
 }
 
 function posResultado() {
@@ -260,6 +273,12 @@ function posResultado() {
   const tm = $("#tm"); if (tm) { const k = "se_timer"; let fim = +sessionStorage.getItem(k); if (!fim) { fim = Date.now() + 6e5; sessionStorage.setItem(k, fim); }
     const up = () => { const r = Math.max(0, fim - Date.now()); tm.textContent = r ? `${String(Math.floor(r / 6e4)).padStart(2, "0")}:${String(Math.floor(r / 1e3) % 60).padStart(2, "0")}` : `até ${Q.prazo}`; if (r) setTimeout(up, 1000); }; up(); }
   carregarFeedbacks();
+  if (!$(".stick") && document.querySelector("[data-cta]")) {
+    const st = document.createElement("a"); st.className = "stick"; st.href = checkoutUrl(); st.setAttribute("data-cta", "");
+    st.innerHTML = `QUERO MEU PLANO AGORA <small>R$ ${Q.precoPor},00 · acesso imediato</small>`; document.body.appendChild(st);
+    st.onclick = () => evStd("InitiateCheckout", { value: Q.precoPor, currency: "BRL", content_name: S.p, posicao: "fixo" });
+    const chk = () => document.body.classList.toggle("tem-stick", scrollY > 700); addEventListener("scroll", chk, { passive: true }); chk();
+  }
   const d1 = $("#dia1"); if (d1) d1.onclick = () => { ev("Dia1_Inicio"); telaDia1(); };
 }
 
@@ -271,7 +290,7 @@ function telaDia1() {
   <div class="bx"><b>Reflexão</b>${esc(nome())}, ${esc(/^(Ela|O|A) /.test(d.reflexao) ? d.reflexao.charAt(0).toLowerCase() + d.reflexao.slice(1) : d.reflexao)}</div>
   <div class="bx"><b>Ore comigo</b>${esc(d.oracao)}</div>
   <div class="bx"><b>Para hoje</b>${esc(d.paraHoje)}</div></div>
-  ${player("Ouvir a oração do Dia 1", oracao).replace("data-play", `data-play data-txt="${esc(oracao)}"`)}
+  ${player("Ouvir a oração do Dia 1", oracao).replace("data-play", `data-play data-txt="${esc(oracao)}" data-src="/assets/voz/${S.p}-oracao.mp3"`)}
   <button class="btn pulse" id="fim">✅ Concluí o Dia 1</button></div>`;
   scrollTo(0, 0); $("#bar").style.width = "100%";
   $("#fim").onclick = () => { ev("Dia1_Concluido"); telaVendaC(); };
