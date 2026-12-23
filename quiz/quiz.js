@@ -184,22 +184,36 @@ function blocoPreco() {
   return `<div class="card gold price"><span class="badge">Preço de lançamento</span><div style="margin-top:10px"><s>De R$ ${Q.precoDe},00</s></div>
   <div class="v">R$ ${Q.precoPor},00</div><p style="margin:0;font-size:13px">Pagamento único · válido até ${Q.prazo}</p>${cta()}</div>`;
 }
+const SEMANAS = [
+  ["Semana 1", "Voltar para perto de Deus", "Dias 1 a 7: reaprender a conversar com Deus, sem palavras difíceis, 5 minutos por dia."],
+  ["Semana 2", "Paz no meio da ansiedade", "Dias 8 a 14: orações para o medo, a insônia e os pensamentos que não param."],
+  ["Semana 3", "Minha casa e quem eu amo", "Dias 15 a 21: orar pela família, pelos filhos e pela saúde de quem você ama."],
+  ["Semana 4", "Provisão e gratidão", "Dias 22 a 30: entregar o trabalho e o sustento a Deus e terminar agradecendo."]];
 function blocoProduto() {
   const it = [
-    ["📖", "30 devocionais diários", "Um por dia: versículo, reflexão e uma oração pronta. 5 minutos.", 37],
-    ["🗓️", "4 semanas com um caminho", "Voltar para perto de Deus · Paz no meio da ansiedade · Minha casa e quem eu amo · Provisão e gratidão.", 0],
-    ["🕯️", "Orações para momentos de crise", "Para a madrugada, o medo, a ansiedade e a notícia difícil.", 17],
-    ["🏠", "Versículos para declarar sobre a sua casa", "Para ler em voz alta sobre a sua família.", 13],
-    ["📱", "No seu celular, na hora, para sempre", "Você recebe o acesso por e-mail logo depois do pagamento.", 0]];
+    ["📖", "30 devocionais diários", "Um por dia: versículo, reflexão e uma oração pronta. 5 minutos."],
+    ["🗓️", "4 semanas com um caminho", "Do primeiro dia ao trigésimo, você sabe exatamente o que orar."],
+    ["🕯️", "Orações para momentos de crise", "Para a madrugada, o medo, a ansiedade e a notícia difícil."],
+    ["🏠", "Versículos para declarar sobre a sua casa", "Para ler em voz alta sobre a sua família."],
+    ["📱", "No seu celular, na hora, para sempre", "Você recebe o acesso por e-mail logo depois do pagamento."]];
   const prev = `<div class="dia" style="margin:14px 0 0;padding:16px"><h3 style="font-size:22px">Dia 1 · ${esc(S.P.dia1.titulo)}</h3><p class="verse" style="font-size:18px">${esc(S.P.versiculo)}</p><span class="ref">${S.P.ref}</span></div>`;
   return `<h2>O que você recebe no <em>30 Dias de Oração com Deus</em></h2>
-  <div class="livro"><img src="/assets/livro.jpg" alt="Livro 30 Dias de Oração com Deus"><i class="brilho"></i></div>
-  <div class="card">${it.map(([e, t, d, v]) => `<div class="item"><span class="e">${e}</span><div><b>${t}</b><small>${d}</small></div>${CFG.valores && v ? `<span class="val">R$ ${v},00</span>` : ""}</div>`).join("")}
-  ${CFG.valores ? `<div class="row" style="padding-top:12px"><b>Valor total</b><s style="color:var(--mut)">R$ ${Q.precoDe},00</s></div>` : ""}</div>
+  <div class="livro"><img src="/assets/livro.webp" alt="Livro 30 Dias de Oração com Deus"><i class="brilho"></i></div>
+  <p class="carlbl">Seus 30 dias com Deus, passo a passo</p>
+  <div class="car" id="car">${SEMANAS.map(([n, t, d]) => `<div class="slide"><span class="sn">${n}</span><h3>${t}</h3><p>${d}</p></div>`).join("")}</div>
+  <div class="dots" id="dots">${SEMANAS.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>
+  ${it.map(([e, t, d]) => `<div class="ent"><span class="ic">${e}</span><div><b>${t}</b><small>${d}</small></div></div>`).join("")}
   ${CFG.trava ? `<p style="margin-top:16px">Veja como começa o seu plano, ${esc(nome())}:</p><div class="lock"><div class="blur">${prev}<div class="dia" style="padding:16px;margin-top:8px"><h3 style="font-size:22px">Dia 2 · Dia 3 · Dia 4…</h3><p>Oração do dia, reflexão e o que fazer hoje, um passo de cada vez até o Dia 30.</p></div></div><div class="lk">🔒<b style="font-size:16px;margin:6px 0">Liberado logo após a inscrição</b>Os 30 dias completos, no seu celular</div></div>` : `<p style="margin-top:16px">Uma prévia de como é por dentro:</p>${prev}`}`;
 }
+function ativarCarrossel() {
+  const c = $("#car"), d = $("#dots"); if (!c) return;
+  const dots = [...d.children]; let i = 0, parado = false;
+  c.addEventListener("scroll", () => { const n = Math.round(c.scrollLeft / c.clientWidth); dots.forEach((x, k) => x.classList.toggle("on", k === n)); i = n; }, { passive: true });
+  c.addEventListener("touchstart", () => parado = true, { passive: true });
+  setInterval(() => { if (parado || document.hidden) return; i = (i + 1) % dots.length; c.scrollTo({ left: i * c.clientWidth, behavior: "smooth" }); }, 3500);
+}
 function blocoGarantia() {
-  return `<div class="card garantia"><div class="selo"><b>7</b><small>dias de<br>garantia</small></div><h2 style="font-size:24px">Risco zero para você</h2>
+  return `<div class="card garantia"><img class="selo-img" src="/assets/selo-garantia.webp" alt="Garantia de 7 dias"><h2 style="font-size:24px">Risco zero para você</h2>
   <p>Comece hoje. Se nos primeiros 7 dias você sentir que não é para você, devolvemos 100% do valor. Sem perguntas.${V === "A" ? " O único risco é continuar como está." : ""}</p>${cta()}</div>`;
 }
 const EXEMPLOS = [
@@ -272,7 +286,7 @@ function posResultado() {
   const mt = $("#mt"); if (mt) setTimeout(() => mt.style.left = `calc(${S.nivel}% - 2px)`, 300);
   const tm = $("#tm"); if (tm) { const k = "se_timer"; let fim = +sessionStorage.getItem(k); if (!fim) { fim = Date.now() + 6e5; sessionStorage.setItem(k, fim); }
     const up = () => { const r = Math.max(0, fim - Date.now()); tm.textContent = r ? `${String(Math.floor(r / 6e4)).padStart(2, "0")}:${String(Math.floor(r / 1e3) % 60).padStart(2, "0")}` : `até ${Q.prazo}`; if (r) setTimeout(up, 1000); }; up(); }
-  carregarFeedbacks();
+  carregarFeedbacks(); ativarCarrossel();
   if (!$(".stick") && document.querySelector("[data-cta]")) {
     const st = document.createElement("a"); st.className = "stick"; st.href = checkoutUrl(); st.setAttribute("data-cta", "");
     st.innerHTML = `QUERO MEU PLANO AGORA <small>R$ ${Q.precoPor},00 · acesso imediato</small>`; document.body.appendChild(st);

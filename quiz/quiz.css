@@ -78,9 +78,10 @@ details{background:var(--card);border:1px solid var(--line);border-radius:12px;p
 .cover{width:170px;height:240px;margin:6px auto 12px;border-radius:6px 12px 12px 6px;background:linear-gradient(160deg,#1f3a6e,#0b1a36);border:1px solid #d8ad4c88;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;box-shadow:12px 14px 30px #000a,inset 6px 0 0 #0006}
 .cover b{font-family:'Cormorant Garamond',serif;font-size:26px;line-height:1.05;color:#fff}.cover em{color:var(--gold2)}.cover small{color:var(--gold2);font-size:10px;letter-spacing:2px;margin-top:10px}
 /* livro cinematográfico */
-.livro{position:relative;width:min(90%,340px);margin:6px auto 18px;animation:balanca 8s ease-in-out infinite;filter:drop-shadow(0 18px 40px #f3c34d40)}
-.livro img{display:block;width:100%;border-radius:18px;-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 48%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 48%,#000 62%,transparent 100%);animation:luz 5s ease-in-out infinite}
-.livro .brilho{position:absolute;inset:8% 22%;pointer-events:none;background:linear-gradient(105deg,transparent 35%,#fff6d655 48%,#ffe9a066 50%,transparent 62%);background-size:300% 100%;mix-blend-mode:screen;animation:reflexo 4.5s ease-in-out infinite;border-radius:6px}
+.livro{position:relative;width:min(70%,260px);margin:14px auto 26px;animation:balanca 8s ease-in-out infinite}
+.livro:before{content:"";position:absolute;inset:-18% -30%;background:radial-gradient(closest-side,#f3c34d55,#f3c34d18 55%,transparent 75%);z-index:-1;animation:luz 5s ease-in-out infinite}
+.livro img{display:block;width:100%;filter:drop-shadow(0 22px 30px #000c) drop-shadow(0 0 22px #f3c34d55);animation:luz 5s ease-in-out infinite}
+.livro .brilho{position:absolute;left:3%;right:13%;top:2%;bottom:3%;pointer-events:none;background:linear-gradient(105deg,transparent 35%,#fff6d655 48%,#ffe9a066 50%,transparent 62%);background-size:300% 100%;mix-blend-mode:screen;animation:reflexo 4.5s ease-in-out infinite;border-radius:4px}
 @keyframes balanca{0%,100%{transform:perspective(900px) translateX(-10px) rotateY(7deg) rotate(-1deg)}50%{transform:perspective(900px) translateX(10px) rotateY(-7deg) rotate(1deg)}}
 @keyframes luz{0%,100%{filter:brightness(1.08) saturate(1.1)}50%{filter:brightness(1.25) saturate(1.25)}}
 @keyframes reflexo{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
@@ -100,3 +101,14 @@ details{background:var(--card);border:1px solid var(--line);border-radius:12px;p
 .dep b{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--gold2);display:block}.dep small{color:var(--mut);font-size:11px}.dep .st{color:#f3c34d;font-size:13px;letter-spacing:2px}
 .dep p{margin:0;color:var(--ink);font-size:14px;text-align:left}
 .exemplo{position:absolute;top:-9px;right:12px;background:#ff6b6b;color:#fff;font:700 10px Poppins;padding:3px 8px;border-radius:6px;letter-spacing:.5px}
+/* carrossel das semanas + entregáveis */
+.carlbl{font-family:'Cormorant Garamond',serif;font-size:19px;color:var(--gold2);margin:4px 0 10px}
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:16px}.car::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;text-align:left;padding:20px 18px;border:1px solid #d8ad4c55;border-radius:16px;background:linear-gradient(160deg,#1c2550,#0f1430)}
+.slide .sn{font:700 11px Poppins;letter-spacing:2px;text-transform:uppercase;color:#1b1407;background:linear-gradient(180deg,#ffe7a3,#d89a2b);padding:4px 10px;border-radius:20px}
+.slide h3{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--gold2);margin:12px 0 6px}.slide p{margin:0;font-size:14px;color:var(--ink);text-align:left}
+.dots{display:flex;justify-content:center;gap:6px;margin:12px 0 16px}.dots i{width:8px;height:8px;border-radius:8px;background:#ffffff33;transition:.3s}.dots i.on{width:26px;background:var(--gold2)}
+.ent{display:flex;gap:14px;align-items:flex-start;text-align:left;background:#141a33cc;border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.ent .ic{flex:none;width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;border:1px solid #d8ad4c99;background:linear-gradient(160deg,#2a2a3a,#141522);box-shadow:inset 0 0 12px #d8ad4c22}
+.ent b{display:block;font-family:'Cormorant Garamond',serif;font-size:19px;color:var(--gold2);line-height:1.2}.ent small{display:block;color:var(--ink);opacity:.85;font-size:13px;line-height:1.45;margin-top:3px}
+.selo-img{display:block;width:170px;margin:0 auto 6px;filter:drop-shadow(0 10px 24px #000a) drop-shadow(0 0 18px #f3c34d44)}
