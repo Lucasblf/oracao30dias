@@ -256,7 +256,7 @@ function resultado() {
     <div class="hero"><img src="${P.img}" alt=""><div class="cap"><small>${areaNome()}</small><h2>${esc(P.titulo)}</h2></div></div>`;
   const historia = `<div class="card"><p style="text-align:left;margin:0;color:var(--ink)">${esc(P.historia)}</p></div>
     <div class="card gold"><p class="verse">${esc(P.versiculo)}</p><span class="ref">${P.ref}</span></div>`;
-  const msg = `<p style="margin-top:18px">${esc(P.titulo)} tem uma palavra para você. Aperte o play e ouça até o fim:</p>${player("Ouvir a palavra para " + esc(nome()), S._msg).replace("data-play", `data-play data-src="/assets/voz/${S.p}.mp3"`)}`;
+  const msg = `<p style="margin-top:18px">${esc(P.titulo)} tem uma palavra para você. Aperte o play e ouça até o fim:</p>${player("Ouvir a palavra para " + esc(nome()), S._msg).replace("data-play", `data-play data-src="/assets/voz/${S.p}.mp3?v=2"`)}`;
   const quebra = `<div class="card"><div class="item"><span class="e">1</span><div><b>Como isso aparece em você</b><small>${esc(P.espelho)}.</small></div></div>
     <div class="item"><span class="e">2</span><div><b>Onde pesa mais</b><small>Na sua ${areaNome()}.</small></div></div>
     <div class="item"><span class="e">3</span><div><b>O seu Salmo deste ano</b><small>Salmo ${S.salmo}. Leia hoje, com calma.</small></div></div></div>`;
@@ -304,7 +304,7 @@ function telaDia1() {
   <div class="bx"><b>Reflexão</b>${esc(nome())}, ${esc(/^(Ela|O|A) /.test(d.reflexao) ? d.reflexao.charAt(0).toLowerCase() + d.reflexao.slice(1) : d.reflexao)}</div>
   <div class="bx"><b>Ore comigo</b>${esc(d.oracao)}</div>
   <div class="bx"><b>Para hoje</b>${esc(d.paraHoje)}</div></div>
-  ${player("Ouvir a oração do Dia 1", oracao).replace("data-play", `data-play data-txt="${esc(oracao)}" data-src="/assets/voz/${S.p}-oracao.mp3"`)}
+  ${player("Ouvir a oração do Dia 1", oracao).replace("data-play", `data-play data-txt="${esc(oracao)}" data-src="/assets/voz/${S.p}-oracao.mp3?v=2"`)}
   <button class="btn pulse" id="fim">✅ Concluí o Dia 1</button></div>`;
   scrollTo(0, 0); $("#bar").style.width = "100%";
   $("#fim").onclick = () => { ev("Dia1_Concluido"); telaVendaC(); };
