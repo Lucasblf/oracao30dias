@@ -205,6 +205,17 @@ function blocoProduto() {
   ${it.map(([e, t, d]) => `<div class="ent"><span class="ic">${e}</span><div><b>${t}</b><small>${d}</small></div></div>`).join("")}
   ${CFG.trava ? `<p style="margin-top:16px">Veja como começa o seu plano, ${esc(nome())}:</p><div class="lock"><div class="blur">${prev}<div class="dia" style="padding:16px;margin-top:8px"><h3 style="font-size:22px">Dia 2 · Dia 3 · Dia 4…</h3><p>Oração do dia, reflexão e o que fazer hoje, um passo de cada vez até o Dia 30.</p></div></div><div class="lk">🔒<b style="font-size:16px;margin:6px 0">Liberado logo após a inscrição</b>Os 30 dias completos, no seu celular</div></div>` : `<p style="margin-top:16px">Uma prévia de como é por dentro:</p>${prev}`}`;
 }
+function ativarVideo() {
+  const box = $("#vsl"); if (!box) return;
+  const v = box.querySelector("video"), som = $("#som"), dn = $("#denovo"), vp = $("#vp"); let comSom = false, musTocava = false;
+  const tocar = () => v.play().catch(() => {});
+  new IntersectionObserver(es => es.forEach(e => { if (!comSom) e.isIntersecting ? tocar() : v.pause(); }), { threshold: .4 }).observe(box);
+  v.addEventListener("ended", () => { if (!comSom) { v.currentTime = 0; tocar(); return; } dn.hidden = false; ev("Video_Fim", { personagem: S.p }); if (musTocava && musOn) mus.play().catch(() => {}); });
+  v.addEventListener("timeupdate", () => { if (!comSom || !v.duration) return; const r = v.currentTime / v.duration; vp.style.width = (100 * (1 - Math.pow(1 - r, 2.2))) + "%"; });
+  som.onclick = () => { comSom = true; som.hidden = true; v.muted = false; v.currentTime = 0; musTocava = !mus.paused; mus.pause(); tocar(); ev("Video_Som", { personagem: S.p }); };
+  dn.onclick = () => { dn.hidden = true; v.currentTime = 0; mus.pause(); tocar(); };
+  v.onclick = () => { if (!comSom) return som.onclick(); v.paused ? tocar() : v.pause(); };
+}
 function ativarCarrossel() {
   const c = $("#car"), d = $("#dots"); if (!c) return;
   const dots = [...d.children]; let i = 0, parado = false;
@@ -256,7 +267,10 @@ function resultado() {
     <div class="hero"><img src="${P.img}" alt=""><div class="cap"><small>${areaNome()}</small><h2>${esc(P.titulo)}</h2></div></div>`;
   const historia = `<div class="card"><p style="text-align:left;margin:0;color:var(--ink)">${esc(P.historia)}</p></div>
     <div class="card gold"><p class="verse">${esc(P.versiculo)}</p><span class="ref">${P.ref}</span></div>`;
-  const msg = `<p style="margin-top:18px">${esc(P.titulo)} tem uma palavra para você. Aperte o play e ouça até o fim:</p>${player("Ouvir a palavra para " + esc(nome()), S._msg).replace("data-play", `data-play data-src="/assets/voz/${S.p}.mp3?v=2"`)}`;
+  const msg = `<p style="margin-top:18px">${esc(nome())}, ${esc(P.titulo.charAt(0).toLowerCase() + P.titulo.slice(1))} tem uma palavra para você:</p>
+    <div class="vsl" id="vsl"><video playsinline muted autoplay preload="auto" poster="/assets/video/${S.p}.jpg" src="/assets/video/${S.p}.mp4"></video>
+    <button class="som" id="som"><span class="si">🔊</span><b>Toque para ouvir</b><small>a mensagem para você</small></button>
+    <button class="denovo" id="denovo" hidden>↺ Assistir de novo</button><div class="vprog"><i id="vp"></i></div></div>`;
   const quebra = `<div class="card"><div class="item"><span class="e">1</span><div><b>Como isso aparece em você</b><small>${esc(P.espelho)}.</small></div></div>
     <div class="item"><span class="e">2</span><div><b>Onde pesa mais</b><small>Na sua ${areaNome()}.</small></div></div>
     <div class="item"><span class="e">3</span><div><b>O seu Salmo deste ano</b><small>Salmo ${S.salmo}. Leia hoje, com calma.</small></div></div></div>`;
@@ -286,7 +300,7 @@ function posResultado() {
   const mt = $("#mt"); if (mt) setTimeout(() => mt.style.left = `calc(${S.nivel}% - 2px)`, 300);
   const tm = $("#tm"); if (tm) { const k = "se_timer"; let fim = +sessionStorage.getItem(k); if (!fim) { fim = Date.now() + 6e5; sessionStorage.setItem(k, fim); }
     const up = () => { const r = Math.max(0, fim - Date.now()); tm.textContent = r ? `${String(Math.floor(r / 6e4)).padStart(2, "0")}:${String(Math.floor(r / 1e3) % 60).padStart(2, "0")}` : `até ${Q.prazo}`; if (r) setTimeout(up, 1000); }; up(); }
-  carregarFeedbacks(); ativarCarrossel();
+  carregarFeedbacks(); ativarCarrossel(); ativarVideo();
   if (!$(".stick") && document.querySelector("[data-cta]")) {
     const st = document.createElement("a"); st.className = "stick"; st.href = checkoutUrl(); st.setAttribute("data-cta", "");
     st.innerHTML = `QUERO MEU PLANO AGORA <small>R$ ${Q.precoPor},00 · acesso imediato</small>`; document.body.appendChild(st);
